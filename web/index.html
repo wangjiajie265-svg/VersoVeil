@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>纸背 · VersoVeil</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="43" height="43" viewBox="0 0 42 42" aria-hidden="true">
+          <path d="M5 7h24v29H5z" stroke="#b1adff" stroke-width="2" fill="#9c93e077" />
+          <path d="M13 3h24v29H13z" stroke="#b1adff" stroke-width="2" fill="#282937" />
+          <path d="M13 7H29V32H13z" fill="#b1adff" />
+          <path d="M13 15L21 7M13 23L29 7M13 31L29 15M21 31L29 23" stroke="#292745" stroke-width="2" /></svg
+        ><strong>纸背</strong><span>VersoVeil</span>
+      </div>
+      <nav>
+        <button id="help">操作指南</button><button id="demo">载入样例</button
+        ><button class="primary" id="download" disabled>↓　导出 PNG</button>
+      </nav>
+    </header>
+    <main>
+      <section>
+        <div class="line">
+          <div>
+            <small>RESTORATION　/　01</small>
+            <h1>双面扫描去透印</h1>
+          </div>
+          <span id="size"></span>
+        </div>
+        <div class="frame">
+          <div class="tabs" aria-label="显示模式">
+            <button data-mode="split" aria-pressed="true">前后对比</button
+            ><button data-mode="result">处理结果</button><button data-mode="heat">提亮范围</button
+            ><button data-mode="cast">背面投影</button>
+          </div>
+          <div id="viewer">
+            <canvas id="screen" aria-label="图像预览，可左右拖动分隔线"></canvas>
+            <div id="handle"><span>↔</span></div>
+            <span id="before">原图</span><span id="after">处理后</span>
+          </div>
+          <div class="line dock">
+            <span id="action">拖动分隔线查看处理效果</span
+            ><input id="split" aria-label="分隔线" type="range" min="0" max="100" value="45" />
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="line">
+          <h2>01　正反两面</h2>
+          <span class="tag">本地处理</span>
+        </div>
+        <div class="files">
+          <label
+            >正面 <input type="file" id="front" accept="image/jpeg,image/png,image/webp" /><b
+              id="frontName"
+            ></b
+          ></label>
+          <label
+            >背面 <input type="file" id="back" accept="image/jpeg,image/png,image/webp" /><b
+              id="backName"
+            ></b
+          ></label>
+        </div>
+        <div class="line">
+          <select id="flip" aria-label="翻转背面">
+            <option value="x">左右翻转</option>
+            <option value="y">上下翻转</option>
+            <option value="none">已镜像</option></select
+          ><button id="align">◎　自动对齐</button>
+        </div>
+        <div id="status" role="status"></div>
+        <details>
+          <summary>微调位置与角度</summary>
+          <div class="coords">
+            <label>横移 px<input id="x" type="number" min="-500" max="500" step="0.25" /></label
+            ><label>纵移 px<input id="y" type="number" min="-500" max="500" step="0.25" /></label
+            ><label>角度 °<input id="angle" type="number" min="-10" max="10" step="0.025" /></label>
+          </div>
+          <button id="manual">应用微调</button>
+        </details>
+        <hr />
+        <div class="line">
+          <h2>02　透印强度</h2>
+          <output id="percent"></output>
+        </div>
+        <input id="gain" type="range" min="0" max="48" value="0" aria-label="透印强度" />
+        <div class="line">
+          <p id="autoGain"></p>
+          <button class="text" id="reset">恢复估计</button>
+        </div>
+        <hr />
+        <div class="line">
+          <h2>03　保护笔迹</h2>
+          <button id="undo" class="text" disabled>撤销一笔</button>
+        </div>
+        <p>在铅笔线或浅色标注上涂画。保护区会保留原图像素。</p>
+        <div class="line brushrow">
+          <button id="brush" aria-pressed="false">✎　保护笔</button
+          ><label
+            >笔宽 <input type="range" id="radius" min="1" max="15" value="5" />
+            <span id="width">5%</span></label
+          >
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <span>VersoVeil　/　v0.1</span><span>适合等比例、浅色平整纸张。导出前请复核细小笔迹并保留原件。</span>
+    </footer>
+    <dialog id="guide">
+      <div class="line">
+        <h2>如何使用纸背</h2>
+        <button id="close">关闭</button>
+      </div>
+      <h3>同一张纸，两次扫描</h3>
+      <p>
+        选择正反两面的 PNG、JPEG 或
+        WebP。第一张自选图片会清空两张样例。尽量使用相同裁切，正面决定输出尺寸。默认按左右翻页镜像背面，若是上下翻页请更改选项。
+      </p>
+      <h3>核对背面投影</h3>
+      <p>
+        自动对齐在最长边 744 像素的预览中搜索约 ±27 像素偏移和 ±2
+        度旋转，再回到工作分辨率精调。若匹配弱，强度自动归零。请先在「背面投影」检查位置，再手动调节。投影只显示参与计算的深色背面笔迹。
+      </p>
+      <h3>少量提亮，保留细节</h3>
+      <p>
+        「提亮范围」越亮代表调整越多。保护笔蓝色覆盖区不随图导出。移动设备可在图像外侧滚动。导出 PNG
+        只包含处理后的正面，不含分隔线或标记。
+      </p>
+      <p>
+        输入最大 24 MB、3200 万像素。工作图像按最长边 3200 像素、总计 500
+        万像素的上限缩小。深色纸张、页面弯曲、强阴影和透视变形可能导致误判。此工具不用于恢复被遮挡的信息。
+      </p>
+    </dialog>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* gpu.js */
+    </script>
+    <script>
+      /* sample.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
